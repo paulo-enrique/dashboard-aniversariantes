@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Aniversariantes – SUBPLAN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.4.0/dist/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f0ede6; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid #e0ddd6; display: flex; align-items: center; justify-content: space-between; padding: 12px 28px; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; background: #1a1a3e; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-inner { width: 18px; height: 18px; background: #4a6fa5; border-radius: 3px; position: relative; }
+  .logo-inner::before { content:''; position: absolute; top: 2px; left: 2px; right: 2px; height: 3px; background: #fff; border-radius: 1px; }
+  .logo-inner::after { content:''; position: absolute; top: 7px; left: 2px; right: 2px; height: 6px; background: rgba(255,255,255,0.4); border-radius: 1px; }
+  .org-name { font-size: 14px; font-weight: 600; color: #1a1a3e; line-height: 1.2; }
+  .org-sub { font-size: 11px; color: #888; }
+  .date-badge { background: #fff; border: 1px solid #e0ddd6; border-radius: 20px; padding: 5px 14px; font-size: 12px; color: #666; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .date-dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3; display: inline-block; flex-shrink: 0; }
+
+  .hero { background: linear-gradient(135deg, #0d1b2a 0%, #1a3a2e 100%); margin: 20px 20px 0; border-radius: 16px; padding: 32px 36px; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .hero::after { content:''; position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,255,255,0.04); pointer-events: none; }
+  .hero-label { font-size: 11px; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin-bottom: 10px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .hero-label::before { content:''; display: inline-block; width: 20px; height: 1.5px; background: rgba(255,255,255,0.4); }
+  .hero-title { font-size: 32px; font-weight: 600; color: #fff; line-height: 1.25; }
+  .hero-title em { font-style: italic; color: #5ecfa0; font-weight: 600; }
+  .hero-stats { display: flex; gap: 32px; align-items: center; z-index: 1; }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-size: 36px; font-weight: 700; color: #fff; line-height: 1; }
+  .hero-stat-lbl { font-size: 10px; letter-spacing: 1px; color: rgba(255,255,255,0.45); text-transform: uppercase; margin-top: 4px; }
+  .hero-divider { width: 1px; height: 48px; background: rgba(255,255,255,0.15); }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 20px 0; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e8e5df; padding: 18px 20px; position: relative; overflow: hidden; }
+  .card-top { width: 100%; height: 3px; border-radius: 3px 3px 0 0; position: absolute; top: 0; left: 0; }
+  .ct-green { background: #2a7d4f; }
+  .ct-amber { background: #b07a2a; }
+  .ct-blue { background: #2a5fb0; }
+  .ct-purple { background: #7a3ab0; }
+  .card-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+  .ci-green { background: #e8f5ee; }
+  .ci-amber { background: #faf0e0; }
+  .ci-blue { background: #e8eef8; }
+  .ci-purple { background: #f0e8f8; }
+  .card-num { font-size: 32px; font-weight: 700; color: #1a1a3e; line-height: 1; margin-bottom: 4px; }
+  .card-title { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-sub { font-size: 11px; color: #999; margin-top: 2px; }
+
+  .content { margin: 14px 20px 20px; background: #fff; border-radius: 12px; border: 1px solid #e8e5df; padding: 20px; }
+  .search-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .search-wrap { flex: 1; min-width: 180px; position: relative; }
+  .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 16px; }
+  .search-wrap input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid #e0ddd6; border-radius: 8px; font-size: 14px; color: #333; background: #fff; outline: none; transition: border-color 0.15s; }
+  .search-wrap input:focus { border-color: #888; }
+  .btn-mes { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #e0ddd6; transition: background 0.15s; }
+  .btn-active { background: #1a1a3e; color: #fff; border-color: #1a1a3e; }
+  .btn-inactive { background: #fff; color: #333; }
+  .btn-inactive:hover { background: #f5f3ee; }
+
+  .months-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 20px; }
+  .month-btn { border: 1px solid #e0ddd6; border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 13px; color: #555; background: #fff; position: relative; transition: background 0.15s; user-select: none; }
+  .month-btn:hover:not(.empty) { background: #f5f3ee; }
+  .month-btn.active { background: #4a4a6a; color: #fff; border-color: #4a4a6a; }
+  .month-btn.current { background: #e8ecf5; }
+  .month-btn.empty { opacity: 0.4; cursor: default; }
+  .badge { position: absolute; top: -6px; right: -6px; background: #c06030; color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .list-title { font-size: 15px; font-weight: 600; color: #1a1a3e; }
+  .list-count { font-size: 13px; color: #888; }
+  .server-list { display: flex; flex-direction: column; gap: 2px; }
+  .server-row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; transition: background 0.12s; }
+  .server-row:hover { background: #f5f3ee; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .server-name { flex: 1; font-size: 14px; color: #333; }
+  .server-date { font-size: 13px; color: #888; }
+  .today-badge { font-size: 10px; background: #e8f5ee; color: #2a7d4f; border-radius: 20px; padding: 2px 8px; font-weight: 600; white-space: nowrap; }
+  .empty-msg { text-align: center; padding: 40px 0; color: #bbb; font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .hero { flex-direction: column; gap: 20px; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .months-grid { grid-template-columns: repeat(4, 1fr); }
+    .hero-stats { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo"><div class="logo-inner"></div></div>
+    <div>
+      <div class="org-name">SUBPLAN · ECONOMIA</div>
+      <div class="org-sub">Subsecretaria Central de Planejamento, Monitoramento e Avaliação</div>
+    </div>
+  </div>
+  <div class="date-badge"><span class="date-dot"></span><span id="today-label"></span></div>
+</div>
+
+<div class="hero">
+  <div>
+    <div class="hero-label">Dashboard de Aniversariantes</div>
+    <div class="hero-title">Celebrando cada<br><em>servidor</em> da equipe</div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">25</div><div class="hero-stat-lbl">Servidores</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="h-meses">0</div><div class="hero-stat-lbl">Meses ativos</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="h-mes-cheio">Jun</div><div class="hero-stat-lbl">Mês mais cheio</div></div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-top ct-green"></div>
+    <div class="card-icon ci-green">🎂</div>
+    <div class="card-num">25</div>
+    <div class="card-title">Total de servidores</div>
+    <div class="card-sub">na subsecretaria</div>
+  </div>
+  <div class="card">
+    <div class="card-top ct-amber"></div>
+    <div class="card-icon ci-amber">🗓️</div>
+    <div class="card-num" id="c-mes">0</div>
+    <div class="card-title" id="c-mes-label">Este mês</div>
+    <div class="card-sub" id="c-mes-sub">carregando...</div>
+  </div>
+  <div class="card">
+    <div class="card-top ct-blue"></div>
+    <div class="card-icon ci-blue">🎉</div>
+    <div class="card-num" id="c-hoje">0</div>
+    <div class="card-title">Aniversariantes hoje</div>
+    <div class="card-sub" id="c-hoje-sub">carregando...</div>
+  </div>
+  <div class="card">
+    <div class="card-top ct-purple"></div>
+    <div class="card-icon ci-purple">🗓️</div>
+    <div class="card-num" id="c-prox">0</div>
+    <div class="card-title" id="c-prox-label">Próximo mês</div>
+    <div class="card-sub" id="c-prox-sub"></div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="search-row">
+    <div class="search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="search" placeholder="Buscar servidor..." oninput="render()">
+    </div>
+    <button class="btn-mes btn-active" id="btn-atual" onclick="setView('mes')">Mês atual</button>
+    <button class="btn-mes btn-inactive" id="btn-todos" onclick="setView('todos')">Todos os meses</button>
+  </div>
+  <div class="months-grid" id="months-grid"></div>
+  <div class="list-header">
+    <div class="list-title" id="list-title"></div>
+    <div class="list-count" id="list-count"></div>
+  </div>
+  <div class="server-list" id="server-list"></div>
+</div>
+
+<script>
+const SERVIDORES = [
+  {nome:"Jeováh Quintino da Silva", dia:6, mes:1},
+  {nome:"Heuler Neves de Assis", dia:11, mes:1},
+  {nome:"Raquel Rezende de Moraes", dia:11, mes:2},
+  {nome:"Izael Julio Silva", dia:19, mes:2},
+  {nome:"Cristina Gomes Ribeiro", dia:23, mes:3},
+  {nome:"Daiany de Oliveira Santos", dia:31, mes:3},
+  {nome:"Luice de Rezende Ferreira", dia:5, mes:6},
+  {nome:"Evelyn de Castro Cruvinel", dia:5, mes:6},
+  {nome:"Rita de Cassia Dias Borges Melo", dia:7, mes:6},
+  {nome:"Antônio Alan de Freitas Gonçalves", dia:8, mes:6},
+  {nome:"Camila Vito Silva", dia:8, mes:6},
+  {nome:"Otávio Wudson Cordeiro Cintra", dia:12, mes:6},
+  {nome:"Vagner Fernandes Bruno", dia:19, mes:6},
+  {nome:"Adriana da Rocha Freitas", dia:26, mes:6},
+  {nome:"Ana Paula De Carvalho Ferreira Fernandes", dia:13, mes:8},
+  {nome:"Rhayneman Rogerio Macedo", dia:24, mes:8},
+  {nome:"Henrique Mesquita Tonha", dia:28, mes:8},
+  {nome:"Karine Martins de Oliveira", dia:29, mes:8},
+  {nome:"Giovanna Silva Cintra", dia:29, mes:8},
+  {nome:"Polyana P. F. Vitorino", dia:9, mes:9},
+  {nome:"Armando Melo e Santos", dia:11, mes:9},
+  {nome:"Camila Rocha Gomes", dia:6, mes:10},
+  {nome:"Livia Almeida Maroclo", dia:7, mes:10},
+  {nome:"Heloyse Reis Doris Santos", dia:20, mes:10},
+  {nome:"Eduardo de Mesquita Lima", dia:8, mes:11}
+];
+
+const MESES_PT = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const MESES_FULL = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DIAS_PT = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const COLORS = [
+  {bg:"#e8eef8",color:"#2a5fb0"},{bg:"#e8f5ee",color:"#2a7d4f"},{bg:"#faf0e0",color:"#b07a2a"},
+  {bg:"#f0e8f8",color:"#7a3ab0"},{bg:"#fde8e8",color:"#b03030"},{bg:"#e8f8f5",color:"#2a7a6a"},
+  {bg:"#fdf5e8",color:"#b08030"},{bg:"#e8ecf8",color:"#3a4ab0"}
+];
+
+const now = new Date();
+const todayDay = now.getDate();
+const todayMes = now.getMonth() + 1;
+const todayYear = now.getFullYear();
+
+let selectedMes = todayMes;
+let viewMode = 'mes';
+
+function diasAte(mes, dia) {
+  const t = new Date(todayYear, todayMes-1, todayDay);
+  let d = new Date(todayYear, mes-1, dia);
+  if (d < t) d = new Date(todayYear+1, mes-1, dia);
+  return Math.round((d - t) / (1000*60*60*24));
+}
+
+function initTopbar() {
+  const diaSemana = DIAS_PT[now.getDay()];
+  const label = diaSemana.charAt(0).toUpperCase()+diaSemana.slice(1)+
+    ', '+todayDay+' de '+MESES_FULL[todayMes-1].toLowerCase()+'. de '+todayYear;
+  document.getElementById('today-label').textContent = label;
+}
+
+function initHero() {
+  const cnt = Array(12).fill(0);
+  SERVIDORES.forEach(s => cnt[s.mes-1]++);
+  document.getElementById('h-meses').textContent = cnt.filter(c=>c>0).length;
+  document.getElementById('h-mes-cheio').textContent = MESES_PT[cnt.indexOf(Math.max(...cnt))];
+}
+
+function initCards() {
+  const emMes = SERVIDORES.filter(s => s.mes === todayMes).length;
+  const hoje = SERVIDORES.filter(s => s.dia === todayDay && s.mes === todayMes).length;
+  const proxMes = todayMes === 12 ? 1 : todayMes+1;
+  const emProx = SERVIDORES.filter(s => s.mes === proxMes).length;
+
+  document.getElementById('c-mes').textContent = emMes;
+  document.getElementById('c-mes-label').textContent = 'Este mês ('+MESES_PT[todayMes-1]+')';
+  document.getElementById('c-mes-sub').textContent = emMes === 0 ? 'nenhum este mês' : emMes+' servidor'+(emMes>1?'es':'');
+
+  document.getElementById('c-hoje').textContent = hoje;
+  document.getElementById('c-hoje-sub').textContent = hoje === 0 ? 'nenhum hoje' : hoje+' aniversariante'+(hoje>1?'s':'');
+
+  document.getElementById('c-prox').textContent = emProx;
+  document.getElementById('c-prox-label').textContent = 'Próximo mês ('+MESES_PT[proxMes-1]+')';
+  const prox = SERVIDORES.filter(s => s.mes === proxMes);
+  if (prox.length > 0) {
+    const closest = prox.reduce((a,b) => a.dia < b.dia ? a : b);
+    document.getElementById('c-prox-sub').textContent = 'Próximo: '+diasAte(proxMes, closest.dia)+' dias';
+  }
+}
+
+function buildMonths() {
+  const grid = document.getElementById('months-grid');
+  grid.innerHTML = '';
+  const cnt = Array(12).fill(0);
+  SERVIDORES.forEach(s => cnt[s.mes-1]++);
+  MESES_PT.forEach((m, i) => {
+    const n = cnt[i];
+    const isSel = (i+1) === selectedMes;
+    const isCurr = (i+1) === todayMes;
+    const isEmpty = n === 0;
+    const btn = document.createElement('div');
+    btn.className = 'month-btn' + (isSel?' active':'') + (isEmpty?' empty':'') + (!isSel&&isCurr?' current':'');
+    btn.innerHTML = m + (n > 0 ? '<div class="badge">'+n+'</div>' : '');
+    if (!isEmpty) btn.onclick = () => { selectedMes=i+1; viewMode='mes'; updateBtns(); buildMonths(); render(); };
+    grid.appendChild(btn);
+  });
+}
+
+function updateBtns() {
+  document.getElementById('btn-atual').className = 'btn-mes '+(viewMode==='mes'?'btn-active':'btn-inactive');
+  document.getElementById('btn-todos').className = 'btn-mes '+(viewMode==='todos'?'btn-active':'btn-inactive');
+}
+
+function setView(v) {
+  viewMode = v;
+  if (v === 'mes') selectedMes = todayMes;
+  updateBtns(); buildMonths(); render();
+}
+
+function initials(nome) {
+  const p = nome.trim().split(' ');
+  return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : p[0].slice(0,2).toUpperCase();
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  let lista = SERVIDORES.filter(s => s.nome.toLowerCase().includes(q));
+  if (viewMode === 'mes') lista = lista.filter(s => s.mes === selectedMes);
+  lista.sort((a,b) => a.mes-b.mes || a.dia-b.dia);
+
+  document.getElementById('list-title').textContent = viewMode==='mes' ? MESES_FULL[selectedMes-1] : 'Todos os meses';
+  document.getElementById('list-count').textContent = lista.length+' servidor'+(lista.length!==1?'es':'');
+
+  const ul = document.getElementById('server-list');
+  if (lista.length === 0) {
+    ul.innerHTML = '<div class="empty-msg">Nenhum resultado encontrado.</div>';
+    return;
+  }
+  ul.innerHTML = lista.map((s,i) => {
+    const col = COLORS[i % COLORS.length];
+    const isToday = s.dia===todayDay && s.mes===todayMes;
+    const dateStr = String(s.dia).padStart(2,'0')+'/'+String(s.mes).padStart(2,'0');
+    return `<div class="server-row">
+      <div class="avatar" style="background:${col.bg};color:${col.color}">${initials(s.nome)}</div>
+      <div class="server-name">${s.nome}</div>
+      ${isToday ? '<span class="today-badge">🎂 Hoje!</span>' : ''}
+      <div class="server-date">${dateStr}</div>
+    </div>`;
+  }).join('');
+}
+
+initTopbar();
+initHero();
+initCards();
+buildMonths();
+render();
+</script>
+</body>
+</html>
